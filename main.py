@@ -29,11 +29,9 @@ def menu_rekomendasi_masakan():
 
 def main():
     print("==============+ Smart Pantry & Grocery Manager +==============")
-    daftar_item = dict()
     with open('stock.json', 'r+') as stock:
         try:
-            for item in json.load(stock):
-                print(item)
+            daftar_item = json.load(stock)
         except json.JSONDecodeError:
             print(MESSAGE["NO_ITEM"])
         while True:
