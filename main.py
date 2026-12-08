@@ -4,15 +4,15 @@
 # 3. Notifikasi stok.
 # 4. Daftar belanja.
 
-import datetime as dt
+from datetime import datetime as dt
 import json
 import time
 
 class Item:
-    def __init__(self, nama, stok, exyear, exmonth, exdate):
+    def __init__(self, nama, stok, exdate):
         self.nama = nama
         self.stok = stok
-        self.exdate = dt.date(exyear, exmonth, exdate)
+        self.exdate = exdate
 
 MESSAGE = {
     "NO_ITEM": "Belum ada stok tercatat. Mulai dengan menambahkan barang."
@@ -31,7 +31,14 @@ def main():
     print("==============+ Smart Pantry & Grocery Manager +==============")
     with open('stock.json', 'r+') as stock:
         try:
-            daftar_item = json.load(stock)
+            daftar_item = json.load(stock) # Loading daftar stok ke program.
+            print(daftar_item)
+
+            # Instansiasi setiap barang menjadi objek class Item:
+            for item_name in daftar_item.keys():
+                stok = daftar_item[item_name]["stok"]
+                exdate = dt.strptime(daftar_item[item_name]["exdate"], "%Y-%m-%d").date()
+                daftar_item[item_name] = Item(item_name, stok, exdate)
         except json.JSONDecodeError:
             print(MESSAGE["NO_ITEM"])
         while True:
@@ -49,7 +56,6 @@ def main():
                 case '4': menu_rekomendasi_masakan()
                 case '5':
                     print("Aplikasi ditutup. Terima kasih telah menggunakan!")
-                    stock.close()
                     break
                 case _: 
                     print("=====================")
