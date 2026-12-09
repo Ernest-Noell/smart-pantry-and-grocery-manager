@@ -8,6 +8,13 @@ from datetime import datetime as dt
 import json
 import time
 
+# Warna teks
+RED = "\033[31m"
+GREEN = "\033[32m"
+YELLOW = "\033[33m"
+BLUE = "\033[34m"
+RESET = "\033[0m"
+
 class Item:
     def __init__(self, nama, stok, exdate):
         self.nama = nama
@@ -29,8 +36,8 @@ def muat_data():
             data = json.load(file)
         for nama in data:
             stok = data[nama]["stok"]
-            tgl = dt.datetime.strptime(data[nama]["exdate"], "%Y-%m-%d").date()
-            daftar_item[nama] = Item(nama, stok, tgl.year, tgl.month, tgl.day)
+            tgl = dt.strptime(data[nama]["exdate"], "%Y-%m-%d").date()
+            daftar_item[nama] = Item(nama, stok, tgl)
     except (FileNotFoundError, json.JSONDecodeError):
         pass  # file kosong/belum ada = belum ada barang
     return daftar_item
@@ -66,7 +73,7 @@ def cek_notifikasi(daftar_item):
     if len(daftar_item) == 0:
         return
 
-    hari_ini = dt.date.today()
+    hari_ini = dt.today().date()
     ada_notif = False
     print("--- Notifikasi ---")
 
@@ -75,17 +82,17 @@ def cek_notifikasi(daftar_item):
         sisa_hari = (item.exdate - hari_ini).days
 
         if sisa_hari < 0:
-            print(f"[KEDALUWARSA] {nama} sudah kedaluwarsa sejak {item.exdate}!")
+            print(f"{RED}[KEDALUWARSA] {nama} sudah kedaluwarsa sejak {item.exdate}!{RESET}")
             ada_notif = True
         elif sisa_hari <= BATAS_HARI_EXPIRE:
-            print(f"[SEGERA EXPIRED] {nama} kedaluwarsa {sisa_hari} hari lagi ({item.exdate}).")
+            print(f"{YELLOW}[SEGERA EXPIRED] {nama} kedaluwarsa {sisa_hari} hari lagi ({item.exdate}).{RESET}")
             ada_notif = True
 
         if item.stok == 0:
-            print(f"[HABIS] Stok {nama} habis!")
+            print(f"{RED}[HABIS] Stok {nama} habis!{RESET}")
             ada_notif = True
         elif item.stok <= BATAS_STOK_MENIPIS:
-            print(f"[STOK MENIPIS] Stok {nama} tinggal {item.stok}.")
+            print(f"{YELLOW}[STOK MENIPIS] Stok {nama} tinggal {item.stok}.{RESET}")
             ada_notif = True
 
     if not ada_notif:
@@ -119,15 +126,17 @@ def menu_tambah_barang():
     else:
         tanggal = input("Tanggal kedaluwarsa (YYYY-MM-DD): ")
         try:
-            exdate = dt.datetime.strptime(tanggal, "%Y-%m-%d").date()
+            exdate = dt.strptime(tanggal, "%Y-%m-%d").date()
         except ValueError:
             print("Format tanggal salah! Contoh: 2026-12-31")
             return
-        daftar_item[nama] = Item(nama, jumlah, exdate.year, exdate.month, exdate.day)
+        daftar_item[nama] = Item(nama, jumlah, exdate)
         print(f"{nama} berhasil ditambahkan.")
 
     simpan_data(daftar_item)
+    time.sleep(3)
     cek_notifikasi(daftar_item)
+
 
 
 # ---------- UPDATE (kurangi stok) + DELETE ----------
@@ -166,6 +175,7 @@ def menu_kurangi_barang():
             print(f"{nama} dihapus dari daftar.")
 
     simpan_data(daftar_item)
+    time.sleep(3)
     cek_notifikasi(daftar_item)
 
 
@@ -180,16 +190,18 @@ def main():
     with open('stock.json', 'r+') as stock:
         try:
             daftar_item = json.load(stock) # Loading daftar stok ke program.
-            print(daftar_item)
 
             # Instansiasi setiap barang menjadi objek class Item:
             for item_name in daftar_item.keys():
                 stok = daftar_item[item_name]["stok"]
                 exdate = dt.strptime(daftar_item[item_name]["exdate"], "%Y-%m-%d").date()
                 daftar_item[item_name] = Item(item_name, stok, exdate)
+            tampilkan_barang(daftar_item)
+            cek_notifikasi(daftar_item)
         except json.JSONDecodeError:
             print(MESSAGE["NO_ITEM"])
         while True:
+            time.sleep(3)
             print("Pilih Menu: ")
             print("1. Tambahkan barang.")
             print("2. Kurangi barang.")
@@ -209,7 +221,6 @@ def main():
                     print("=====================")
                     print("Pilihan menu invalid!")
                     print("=====================")
-                    time.sleep(3)
 
 
 if __name__ == "__main__":
