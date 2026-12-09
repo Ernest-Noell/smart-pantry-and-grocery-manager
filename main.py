@@ -226,7 +226,7 @@ def menu_rekomendasi_masakan():
         else:
             bisa_dimasak.append((sisa_hari, item))
 
-    # Urutkan dari yang paling cepat kedaluwarsa
+    #Urutkan dari yang paling cepat kedaluwarsa
     bisa_dimasak.sort(key=lambda x: x[0])
 
     print(f"\n{BLUE}--- Rekomendasi Masakan ---{RESET}")
