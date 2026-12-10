@@ -1,5 +1,5 @@
 # Ignore data
-stock.json
+data/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
